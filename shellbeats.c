@@ -4252,33 +4252,33 @@ static sb_playlist_t playlist_to_sb(AppState *st, int idx) {
 
 // Auto-sync a single playlist to server (non-blocking via double-fork)
 static void auto_sync_playlist(AppState *st, int idx) {
-    sb_sync_config_t cfg = sb_load_config(st->config_dir);
-    if (!cfg.enabled || strlen(cfg.token) == 0) return;
+    // sb_sync_config_t cfg = sb_load_config(st->config_dir);
+    // if (!cfg.enabled || strlen(cfg.token) == 0) return;
 
-    // Load playlist songs if not loaded
-    if (st->playlists[idx].count == 0) {
-        load_playlist_songs(st, idx);
-    }
+    // // Load playlist songs if not loaded
+    // if (st->playlists[idx].count == 0) {
+    //     load_playlist_songs(st, idx);
+    // }
 
-    sb_playlist_t sb = playlist_to_sb(st, idx);
+    // sb_playlist_t sb = playlist_to_sb(st, idx);
 
-    // Double-fork to avoid zombie: parent waits for child, child forks grandchild and exits
-    pid_t pid = fork();
-    if (pid == 0) {
-        pid_t pid2 = fork();
-        if (pid2 == 0) {
-            // Grandchild: does the actual work, adopted by init
-            sb_sync_init();
-            sb_push_playlist(&cfg, &sb);
-            sb_sync_cleanup();
-            sb_free_playlist(&sb);
-            _exit(0);
-        }
-        _exit(0); // Child exits immediately
-    } else if (pid > 0) {
-        waitpid(pid, NULL, 0); // Reap child instantly
-    }
-    sb_free_playlist(&sb);
+    // // Double-fork to avoid zombie: parent waits for child, child forks grandchild and exits
+    // pid_t pid = fork();
+    // if (pid == 0) {
+    //     pid_t pid2 = fork();
+    //     if (pid2 == 0) {
+    //         // Grandchild: does the actual work, adopted by init
+    //         sb_sync_init();
+    //         sb_push_playlist(&cfg, &sb);
+    //         sb_sync_cleanup();
+    //         sb_free_playlist(&sb);
+    //         _exit(0);
+    //     }
+    //     _exit(0); // Child exits immediately
+    // } else if (pid > 0) {
+    //     waitpid(pid, NULL, 0); // Reap child instantly
+    // }
+    // sb_free_playlist(&sb);
 }
 
 // Write playlists to local JSON files from pull result
